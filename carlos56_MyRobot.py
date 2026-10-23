@@ -43,7 +43,14 @@ class MyRobot(HamBot):
         self.dt = 0.05
         self.carpet_scale = 0.91   # measured on carpet at home: 1 ft and 3 ft runs
         self.lidar_offset = 0.097   # m, lidar center to front edge (measured)
-
+    
+    #saturation function to make sure velocity is within a safe range for the robot
+    def sat(self, v):
+        if v > 15:
+            return 15
+        elif v < -15:
+            return -15
+        return v
     #helper function to translate linear distance to revolutions, given radius and linear distance in meters
     def linear_to_rev(self, radius, distance):
         return distance/((2*math.pi)*radius)
@@ -205,6 +212,52 @@ class MyRobot(HamBot):
                 time.sleep(self.dt)
         finally:
             self.stop_motors()
+
+    def forward_distance_pid_calc(self, setpoint=0.5, kp=20):
+        forward_dist = self.get_range_image()[180]
+        forward_dist = forward_dist if not math.isinf(forward_dist) else 100
+
+        error = forward_dist - setpoint
+        p = kp * error
+        return self.sat(p)
+
+    #setpoint = position of bounding box on image itself
+    def find_goal(self, setpoint=0.0, kp=0):
+        landmarks = self.camera.find_landmarks()
+        #if there is a landmark in frame
+        if len(landmarks) >= 1:
+            phi = self.forward_distance_pid_calc()
+            goal = landmarks[0]
+            #may need to change function called for physical robot
+            x_pos_goal = goal.getPositionOnImage()[0]
+
+            midpoint_img = self.camera.getWidth()/2 #setpoint
+            error = x_pos_goal - midpoint_img
+
+            p = kp * error 
+            delta = abs(p)
+
+            if error < 0:
+                delta_left = -delta
+                delta_right = delta
+            elif error > 0:
+                delta_left = delta
+                delta_right = -delta
+            else:
+                delta_left = 0
+                delta_right = 0
+
+            phi_left = phi + delta_left
+            phi_right = phi + delta_right
+
+        else:
+            phi_right = -5
+            phi_left = 5
+
+        phi_left = self.sat(phi_left)
+        phi_right = self.sat(phi_right)
+        return phi_left, phi_right
+
 
     #turn in place given angle (in degrees), speed can be optionally set as well
     def turn_in_place(self, angle, speed=None):
