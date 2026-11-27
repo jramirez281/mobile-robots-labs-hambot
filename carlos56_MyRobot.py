@@ -36,7 +36,7 @@ class PIDController:
 
 class MyRobot(HamBot):
     def __init__(self):
-        super().__init__(lidar_enabled=True)
+        super().__init__(lidar_enabled=True, camera_enabled=True)
         self.camera.set_target_colors(
             [(171, 197, 197), (111, 224, 149), (27, 255, 254), (40, 173, 168)],
             hue_tolerance=5,
@@ -292,3 +292,7 @@ class MyRobot(HamBot):
         time.sleep(travel_secs)
 
         self.stop_motors()
+
+    def find_landmark(self, color):
+        landmarks = self.camera.find_landmarks()
+        return landmarks[0]
