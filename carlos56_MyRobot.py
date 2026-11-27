@@ -309,7 +309,7 @@ class MyRobot(HamBot):
         target = HUES[color]
         for lm in self.camera.find_landmarks(min_area=50):
             diff = abs(lm.h - target)
-            dif = min(diff, 180 - diff)
+            diff = min(diff, 180 - diff)
             if diff <= HUE_TOL:
                 return lm
         return None
