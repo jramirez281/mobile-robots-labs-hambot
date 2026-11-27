@@ -258,6 +258,8 @@ class MyRobot(HamBot):
         phi_right = self.sat(phi_right)
         return phi_left, phi_right
 
+    def wall_follow(self,
+
 
     #turn in place given angle (in degrees), speed can be optionally set as well
     def turn_in_place(self, angle, speed=None):
