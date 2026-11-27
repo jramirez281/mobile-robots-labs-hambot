@@ -6,7 +6,9 @@ from carlos56_MyRobot import MyRobot
 
 bot = MyRobot()
 
-lm = bot.find_landmark("yellow")
-print(lm.x)
-print(lm.h)
-
+try:
+    lm = bot.find_landmark("yellow")
+    print(lm.x)
+    print(lm.h)
+finally:
+    bot.disconnect_robot()
