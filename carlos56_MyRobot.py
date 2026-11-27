@@ -42,6 +42,7 @@ class MyRobot(HamBot):
             hue_tolerance=5,
             min_saturation=123,
         )
+        self.wait_for_frame()
         self.wheel_radius = 0.045
         self.axel_radius = 0.205/2
         self.default_linear_speed = 0.2
@@ -293,11 +294,20 @@ class MyRobot(HamBot):
 
         self.stop_motors()
 
+    def wait_for_frame(self, timeout_s=5.0):
+        """Block until the camera has produced its first frame, or time out."""
+        waited = 0.0
+        while self.camera.get_frame(copy=False) is None:
+            if waited >= timeout_s:
+                raise RuntimeError("camera never produced a frame")
+            time.sleep(0.05)
+            waited += 0.05
+
     def find_landmark(self, color):
         HUES = {"red": 171, "blue": 111, "yellow": 27, "green": 40}
         HUE_TOL = 5
         target = HUES[color]
-        for lm in self.camera.find_landmarks():
+        for lm in self.camera.find_landmarks(min_area=50):
             diff = abs(lm.h - target)
             dif = min(diff, 180 - diff)
             if diff <= HUE_TOL:
