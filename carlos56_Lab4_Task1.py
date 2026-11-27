@@ -6,4 +6,7 @@ from carlos56_MyRobot import MyRobot
 
 bot = MyRobot()
 
-print(bot.find_landmark("red"))
+lm = bot.find_landmark("yellow")
+print(lm.x)
+print(lm.h)
+

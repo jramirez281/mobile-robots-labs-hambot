@@ -294,5 +294,12 @@ class MyRobot(HamBot):
         self.stop_motors()
 
     def find_landmark(self, color):
-        landmarks = self.camera.find_landmarks()
-        return landmarks[0]
+        HUES = {"red": 171, "blue": 111, "yellow": 27, "green": 40}
+        HUE_TOL = 5
+        target = HUES[color]
+        for lm in self.camera.find_landmarks():
+            diff = abs(lm.h - target)
+            dif = min(diff, 180 - diff)
+            if diff <= HUE_TOL:
+                return lm
+        return None
