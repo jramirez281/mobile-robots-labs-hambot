@@ -221,46 +221,6 @@ class MyRobot(HamBot):
         p = kp * error
         return self.sat(p)
 
-    #setpoint = position of bounding box on image itself
-    def find_goal(self, setpoint=0.0, kp=0):
-        landmarks = self.camera.find_landmarks()
-        #if there is a landmark in frame
-        if len(landmarks) >= 1:
-            phi = self.forward_distance_pid_calc()
-            goal = landmarks[0]
-            #may need to change function called for physical robot
-            x_pos_goal = goal.getPositionOnImage()[0]
-
-            midpoint_img = self.camera.getWidth()/2 #setpoint
-            error = x_pos_goal - midpoint_img
-
-            p = kp * error 
-            delta = abs(p)
-
-            if error < 0:
-                delta_left = -delta
-                delta_right = delta
-            elif error > 0:
-                delta_left = delta
-                delta_right = -delta
-            else:
-                delta_left = 0
-                delta_right = 0
-
-            phi_left = phi + delta_left
-            phi_right = phi + delta_right
-
-        else:
-            phi_right = -5
-            phi_left = 5
-
-        phi_left = self.sat(phi_left)
-        phi_right = self.sat(phi_right)
-        return phi_left, phi_right
-
-    def wall_follow(self,
-
-
     #turn in place given angle (in degrees), speed can be optionally set as well
     def turn_in_place(self, angle, speed=None):
         if speed is None:
