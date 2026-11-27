@@ -303,11 +303,13 @@ class MyRobot(HamBot):
             time.sleep(0.05)
             waited += 0.05
 
+    # Module-level constants
+    HUES = {"red": 171, "blue": 111, "yellow": 27, "green": 40}
+    HUE_TOL = 5
+    CAMERA_HFOV_DEG = 60.0      # placeholder: measure your camera's field of view
+    LIDAR_WINDOW_DEG = 3        # median over +-3 slots
+
     def find_landmark(self, color):
-        HUES = {"red": 171, "blue": 111, "yellow": 27, "green": 40}
-        HUE_TOL = 5
-        CAMERA_HFOV_DEG = 60.0      # placeholder: measure your camera's field of view
-        LIDAR_WINDOW_DEG = 3        # median over +-3 slots
         target = HUES[color]
         for lm in self.camera.find_landmarks(min_area=50):
             diff = abs(lm.h - target)
