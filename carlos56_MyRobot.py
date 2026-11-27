@@ -306,6 +306,8 @@ class MyRobot(HamBot):
     def find_landmark(self, color):
         HUES = {"red": 171, "blue": 111, "yellow": 27, "green": 40}
         HUE_TOL = 5
+        CAMERA_HFOV_DEG = 60.0      # placeholder: measure your camera's field of view
+        LIDAR_WINDOW_DEG = 3        # median over +-3 slots
         target = HUES[color]
         for lm in self.camera.find_landmarks(min_area=50):
             diff = abs(lm.h - target)
@@ -313,3 +315,31 @@ class MyRobot(HamBot):
             if diff <= HUE_TOL:
                 return lm
         return None
+    
+    def pixel_to_bearing(self, x, width):
+        fraction = (x - width / 2) / (width / 2)
+        return -fraction * (CAMERA_HFOV_DEG / 2)
+
+    def lidar_distance_m(self, index):
+        ranges = self.get_range_image()
+        values = []
+        for offset in range(-LIDAR_WINDOW_DEG, LIDAR_WINDOW_DEG + 1):
+            r = ranges[(index + offset) % 360]
+            if r > 0:
+                values.append(r)
+        if not values:
+            return None
+        values.sort()
+        return values[len(values) // 2] / 1000.0   # mm -> m
+
+    def bearing_and_distance(self, color):
+        lm = self.find_landmark(color)
+        if lm is None:
+            return None
+        width = self.camera.get_frame(copy=False).shape[1]
+        bearing = self.pixel_to_bearing(lm.x, width)
+        index = round(180 - bearing) % 360
+        distance = self.lidar_distance_m(index)
+        if distance is None:
+            return None
+        return bearing, distance
