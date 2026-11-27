@@ -37,6 +37,11 @@ class PIDController:
 class MyRobot(HamBot):
     def __init__(self):
         super().__init__(lidar_enabled=True)
+        self.camera.set_target_colors(
+            [(171, 197, 197), (111, 224, 149), (27, 255, 254), (40, 173, 168)],
+            hue_tolerance=5,
+            min_saturation=123,
+        )
         self.wheel_radius = 0.045
         self.axel_radius = 0.205/2
         self.default_linear_speed = 0.2
