@@ -17,6 +17,39 @@ LANDMARKS = {
     "green":  (-1.2192, -1.2192),
     "blue": (1.2192, -1.2192),    # left out: placement still in question
 }
+CELL_M = 0.6096          # 2 ft per cell
+HALF_M = 2 * CELL_M      # 4x4 grid, origin at the center
+
+def trilaterate(points, dists):
+    """Least-squares (x, y) from three or more landmark distances."""
+    (x1, y1), d1 = points[0], dists[0]
+    ata = [[0.0, 0.0], [0.0, 0.0]]
+    atb = [0.0, 0.0]
+    for (xi, yi), di in zip(points[1:], dists[1:]):
+        a0 = 2 * (xi - x1)
+        a1 = 2 * (yi - y1)
+        b = d1**2 - di**2 + xi**2 - x1**2 + yi**2 - y1**2
+        ata[0][0] += a0 * a0
+        ata[0][1] += a0 * a1
+        ata[1][0] += a1 * a0
+        ata[1][1] += a1 * a1
+        atb[0] += a0 * b
+        atb[1] += a1 * b
+
+    det = ata[0][0] * ata[1][1] - ata[0][1] * ata[1][0]
+    if abs(det) < 1e-9:
+        return None                         # degenerate landmark layout
+    x = (atb[0] * ata[1][1] - ata[0][1] * atb[1]) / det
+    y = (ata[0][0] * atb[1] - ata[1][0] * atb[0]) / det
+    return x, y
+
+def to_cell(x, y):
+    """1-based cell index, row-major from the top-left (confirm vs Figure 4)."""
+    col = math.floor((x + HALF_M) / CELL_M)
+    row = math.floor((HALF_M - y) / CELL_M)
+    if not (0 <= col < 4 and 0 <= row < 4):
+        return None
+    return row * 4 + col + 1
 
 #discrete PID controller. output = kp*error + ki*integral + kd*derivative,
 #clamped to [lo, hi]. Anti-windup: if the output saturates, this pass's
@@ -353,3 +386,35 @@ class MyRobot(HamBot):
             return None
         center = surface + LANDMARK_RADIUS_M   # LiDAR center to cylinder center
         return bearing, center
+
+    def face_and_measure(self, color):
+        for _ in range(8):                       # up to a full turn in 45-degree steps
+            result = self.bearing_and_distance(color)
+            if result is not None:
+                bearing, distance = result
+                self.rotate_imu(bearing)         # center the landmark
+                self.stop_motors()
+                final = self.bearing_and_distance(color)
+                return final[1] if final else None
+            self.rotate_imu(45)                  # nothing visible, sweep and try again
+            self.stop_motors()
+        return None
+
+    def localize(self):
+        points, dists = [], []
+        for color in ("red", "yellow", "green"):
+            result = self.face_and_measure(color)
+            if result is None:
+                print(f"{color}: not found")
+                continue
+            distance = result
+            points.append(LANDMARKS[color])
+            dists.append(distance)
+
+        if len(points) < 3:
+            print(f"only {len(points)} landmarks; need 3")
+            return None
+
+        x, y = trilaterate(points, dists)
+        print(f"estimate: x={x:.3f} m, y={y:.3f} m, cell={to_cell(x, y)}")
+        return x, y
