@@ -342,7 +342,8 @@ class MyRobot(HamBot):
         width = self.camera.get_frame(copy=False).shape[1]
         bearing = self.pixel_to_bearing(lm.x, width)
         index = round(180 - bearing) % 360
-        distance = self.lidar_distance_m(index)
-        if distance is None:
+        surface = self.lidar_distance_m(index)
+        if surface is None:
             return None
-        return bearing, distance
+        center = surface + LANDMARK_RADIUS_M   # LiDAR center to cylinder center
+        return bearing, center
