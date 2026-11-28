@@ -8,8 +8,9 @@ import math
 # Module-level constants
 HUES = {"red": 171, "blue": 111, "yellow": 27, "green": 40}
 HUE_TOL = 5
-CAMERA_HFOV_DEG = 60.0      # placeholder: measure your camera's field of view
-LIDAR_WINDOW_DEG = 3        # median over +-3 slots
+CAMERA_HFOV_DEG = 60.0      
+LIDAR_WINDOW_DEG = 3       
+LANDMARK_RADIUS_M = 0.0699   # 5.5 in diameter / 2, in meters
 
 #discrete PID controller. output = kp*error + ki*integral + kd*derivative,
 #clamped to [lo, hi]. Anti-windup: if the output saturates, this pass's
