@@ -11,6 +11,12 @@ HUE_TOL = 2
 CAMERA_HFOV_DEG = 60.0      
 LIDAR_WINDOW_DEG = 3       
 LANDMARK_RADIUS_M = 0.0699   # 5.5 in diameter / 2, in meters
+LANDMARKS = {
+    "yellow": (-1.1049,  1.1430),   # measured center, not the corner (see note)
+    "red":    ( 1.2192,  1.2192),
+    "green":  (-1.2192, -1.2192),
+    "blue": (1.2192, -1.2192),    # left out: placement still in question
+}
 
 #discrete PID controller. output = kp*error + ki*integral + kd*derivative,
 #clamped to [lo, hi]. Anti-windup: if the output saturates, this pass's
