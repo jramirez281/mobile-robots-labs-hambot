@@ -6,8 +6,8 @@ import time
 import math
 
 # Module-level constants
-HUES = {"red": 171, "blue": 111, "yellow": 27, "green": 40}
-HUE_TOL = 5
+HUES = {"red": 171, "blue": 106, "yellow": 27, "green": 40}
+HUE_TOL = 2
 CAMERA_HFOV_DEG = 60.0      
 LIDAR_WINDOW_DEG = 3       
 LANDMARK_RADIUS_M = 0.0699   # 5.5 in diameter / 2, in meters
@@ -45,8 +45,8 @@ class MyRobot(HamBot):
     def __init__(self):
         super().__init__(lidar_enabled=True, camera_enabled=True)
         self.camera.set_target_colors(
-            [(171, 197, 197), (111, 224, 149), (27, 255, 254), (40, 173, 168)],
-            hue_tolerance=5,
+            [(171, 197, 197), (106, 252, 223), (27, 255, 254), (40, 173, 168)],
+            hue_tolerance=2,
             min_saturation=123,
         )
         self.wait_for_frame()
