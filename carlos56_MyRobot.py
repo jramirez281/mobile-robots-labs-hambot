@@ -5,6 +5,12 @@ from robot_systems.robot import HamBot
 import time
 import math
 
+# Module-level constants
+HUES = {"red": 171, "blue": 111, "yellow": 27, "green": 40}
+HUE_TOL = 5
+CAMERA_HFOV_DEG = 60.0      # placeholder: measure your camera's field of view
+LIDAR_WINDOW_DEG = 3        # median over +-3 slots
+
 #discrete PID controller. output = kp*error + ki*integral + kd*derivative,
 #clamped to [lo, hi]. Anti-windup: if the output saturates, this pass's
 #integral contribution is undone so the integral can't grow while clamped.
@@ -302,12 +308,6 @@ class MyRobot(HamBot):
                 raise RuntimeError("camera never produced a frame")
             time.sleep(0.05)
             waited += 0.05
-
-    # Module-level constants
-    HUES = {"red": 171, "blue": 111, "yellow": 27, "green": 40}
-    HUE_TOL = 5
-    CAMERA_HFOV_DEG = 60.0      # placeholder: measure your camera's field of view
-    LIDAR_WINDOW_DEG = 3        # median over +-3 slots
 
     def find_landmark(self, color):
         target = HUES[color]
