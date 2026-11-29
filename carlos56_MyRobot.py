@@ -511,3 +511,35 @@ class MyRobot(HamBot):
             d = dists[side]
             shown = "no reading" if d is None else f"{d:.3f} m"
             print(f"  {side}: {shown}")
+
+    def drive_one_cell(self, speed=0.3, cell_m=CELL_M, tol_m=0.03, timeout_s=10.0):
+        """
+        Drive forward one cell using the front LiDAR distance as the reference.
+        Returns True if the move finished, False if it was refused or timed out.
+        """
+        ranges = self.get_range_image()
+        start = None if ranges is None else self._median_range_m(ranges, SIDE_INDEX["front"])
+        if start is None:
+            print("No front reading, not moving")
+            return False
+        if start < cell_m + 0.1:
+            print(f"Front wall at {start:.3f} m, not enough room for one cell")
+            return False
+
+        target = start - cell_m
+        print(f"start {start:.3f} m, target {target:.3f} m")
+        self.set_left_motor_speed(speed)
+        self.set_right_motor_speed(speed)
+        t0 = time.time()
+        try:
+            while time.time() - t0 < timeout_s:
+                ranges = self.get_range_image()
+                d = None if ranges is None else self._median_range_m(ranges, SIDE_INDEX["front"])
+                if d is not None and d <= target + tol_m:
+                    print(f"stopped at {d:.3f} m")
+                    return True
+                time.sleep(0.02)
+            print("timed out before reaching target")
+            return False
+        finally:
+            self.stop_motors()
