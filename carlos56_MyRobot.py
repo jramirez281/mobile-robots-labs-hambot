@@ -20,6 +20,15 @@ LANDMARKS = {
 CELL_M = 0.6096          # 2 ft per cell
 HALF_M = 2 * CELL_M      # 4x4 grid, origin at the center
 
+THRESH_M = 0.6       # wall if closer than this 
+WINDOW_DEG = 3       # median over +/- 3 degrees to ignore single bad samples
+
+# LiDAR index for each side of the robot (0 = rear, 90 = left, 180 = front, 270 = right)
+SIDE_INDEX = {"front": 180, "left": 90, "back": 0, "right": 270}
+
+# Counter-clockwise order of compass directions, starting from North
+CCW = ["N", "W", "S", "E"]
+
 def trilaterate(points, dists):
     """Least-squares (x, y) from three or more landmark distances."""
     (x1, y1), d1 = points[0], dists[0]
@@ -451,3 +460,42 @@ class MyRobot(HamBot):
         cell = to_cell(x, y)
         print(f"estimate: x={x:.3f} m, y={y:.3f} m, cell={cell}")
         return x, y, cell
+
+    def _median_range_m(self, ranges, index, window_deg=WINDOW_DEG):
+        """Median of valid readings around one LiDAR index, in meters. None if no valid reading."""
+        vals = []
+        for d in range(-window_deg, window_deg + 1):
+            mm = ranges[(index + d) % 360]
+            if mm is not None and mm > 0:      # -1 means invalid
+                vals.append(mm / 1000.0)
+        if not vals:
+            return None
+        vals.sort()
+        return vals[len(vals) // 2]
+
+    def read_robot_walls(self, threshold_m=THRESH_M):
+        """
+        Returns (walls, dists): walls maps 'front','left','back','right' to
+        1 (wall), 0 (open), or None (no reading). dists holds the raw distances.
+        """
+        ranges = self.get_range_image()
+        if ranges is None:
+            return None, None
+        walls, dists = {}, {}
+        for side, idx in SIDE_INDEX.items():
+            d = self._median_range_m(ranges, idx)
+            dists[side] = d
+            walls[side] = None if d is None else (1 if d < threshold_m else 0)
+        return walls, dists
+
+    def read_grid_walls(self):
+        """Walls around the robot as (N, E, S, W), using the current heading."""
+        walls, dists = self.read_robot_walls()
+        if walls is None:
+            return None, None
+        heading = self.get_heading(blocking=True)
+        k = round((heading - 90) / 90) % 4     # CCW quarter turns from facing North
+        world = {}
+        for offset, side in enumerate(["front", "left", "back", "right"]):
+            world[CCW[(k + offset) % 4]] = walls[side]
+        return (world["N"], world["E"], world["S"], world["W"]), dists
