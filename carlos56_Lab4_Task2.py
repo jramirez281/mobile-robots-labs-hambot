@@ -92,7 +92,7 @@ def summarize(particles):
     return best, counts[best] / len(particles), counts
 
 
-def localize(bot, max_moves=10):
+def run_filter(bot, max_moves=10):
     particles = random_particles(N_PARTICLES)
     for step in range(max_moves + 1):
         walls, _ = bot.read_robot_walls()
@@ -110,9 +110,14 @@ def localize(bot, max_moves=10):
         if frac >= CONVERGE:
             print(f"converged on cell {best}")
             return best
+
         if walls["front"] == 1:
-            print("front is blocked, this filter has no turn yet")
-            return None
+            turn = 90 if walls["left"] == 0 else (-90 if walls["right"] == 0 else 180)
+            print(f"front blocked, turning {turn}")
+            bot.rotate_imu(turn)
+            particles = [(cell, (k + turn // 90) % 4) for cell, k in particles]
+            continue
+
         if not bot.move_one_cell():
             return None
         particles = [motion(p) for p in particles]
@@ -125,7 +130,7 @@ if __name__ == "__main__":
     bot = MyRobot()
     try:
         time.sleep(1.0)
-        localize(bot)
+        run_filter(bot)
     finally:
         bot.stop_motors()
         bot.disconnect_robot()
