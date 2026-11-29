@@ -499,3 +499,15 @@ class MyRobot(HamBot):
         for offset, side in enumerate(["front", "left", "back", "right"]):
             world[CCW[(k + offset) % 4]] = walls[side]
         return (world["N"], world["E"], world["S"], world["W"]), dists
+
+    def print_cell_walls(self):
+        """Print the walls around the robot's current cell in (N, E, S, W) order."""
+        grid_walls, dists = self.read_grid_walls()
+        if grid_walls is None:
+            print("No range data yet, try again")
+            return
+        print("walls (N,E,S,W):", grid_walls)
+        for side in ["front", "left", "back", "right"]:
+            d = dists[side]
+            shown = "no reading" if d is None else f"{d:.3f} m"
+            print(f"  {side}: {shown}")
