@@ -387,6 +387,27 @@ class MyRobot(HamBot):
         center = surface + LANDMARK_RADIUS_M   # LiDAR center to cylinder center
         return bearing, center
 
+    def sweep_for_landmarks(self, colors=("red", "yellow", "green"), rpm=20, timeout_s=30):
+        found = {}
+        start = time.time()
+        try:
+            while len(found) < len(colors) and time.time() - start < timeout_s:
+                self.set_left_motor_speed(-rpm)      # spin counterclockwise
+                self.set_right_motor_speed(rpm)
+                for color in colors:
+                    if color in found:
+                        continue
+                    if self.find_landmark(color) is not None:
+                        self.stop_motors()
+                        time.sleep(0.5)               # let the frame catch up
+                        result = self.bearing_and_distance(color)
+                        if result is not None:
+                            found[color] = result[1]
+                time.sleep(0.1)
+        finally:
+            self.stop_motors()
+        return found
+
     def face_and_measure(self, color):
         for _ in range(8):                       # up to a full turn in 45-degree steps
             result = self.bearing_and_distance(color)
@@ -401,20 +422,28 @@ class MyRobot(HamBot):
         return None
 
     def localize(self):
+        found = self.sweep_for_landmarks(colors=("red", "yellow", "green"))
+
         points, dists = [], []
-        for color in ("red", "yellow", "green"):
-            result = self.face_and_measure(color)
-            if result is None:
-                print(f"{color}: not found")
-                continue
-            distance = result
+        for color, distance in found.items():
+            print(f"{color}: distance {distance:.3f} m")
             points.append(LANDMARKS[color])
             dists.append(distance)
+
+        missing = [c for c in ("red", "yellow", "green") if c not in found]
+        if missing:
+            print("not found:", missing)
 
         if len(points) < 3:
             print(f"only {len(points)} landmarks; need 3")
             return None
 
-        x, y = trilaterate(points, dists)
-        print(f"estimate: x={x:.3f} m, y={y:.3f} m, cell={to_cell(x, y)}")
-        return x, y
+        result = trilaterate(points, dists)
+        if result is None:
+            print("trilateration failed: degenerate landmark layout")
+            return None
+
+        x, y = result
+        cell = to_cell(x, y)
+        print(f"estimate: x={x:.3f} m, y={y:.3f} m, cell={cell}")
+        return x, y, cell
