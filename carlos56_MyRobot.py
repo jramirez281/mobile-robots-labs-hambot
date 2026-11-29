@@ -398,12 +398,14 @@ class MyRobot(HamBot):
                     if color in found:
                         continue
                     if self.find_landmark(color) is not None:
-                        self.stop_motors()
-                        time.sleep(0.5)               # let the frame catch up
                         result = self.bearing_and_distance(color)
-                        if result is not None:
-                            found[color] = result[1]
-                time.sleep(0.1)
+                        if result is not None and abs(result[0]) < 8:   # near center only
+                            self.stop_motors()
+                            time.sleep(0.5)
+                            result = self.bearing_and_distance(color)   # re-read while still
+                            if result is not None:
+                                found[color] = result[1]
+                                time.sleep(0.1)
         finally:
             self.stop_motors()
         return found
