@@ -127,7 +127,7 @@ def run_filter(bot, max_moves=10):
 
 
 if __name__ == "__main__":
-    bot = MyRobot()
+    bot = MyRobot(camera=False)
     try:
         time.sleep(1.0)
         run_filter(bot)

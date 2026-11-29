@@ -4,7 +4,7 @@
 import time
 from carlos56_MyRobot import MyRobot
 
-bot = MyRobot()
+bot = MyRobot(camera=True)
 
 try:
     result = bot.localize()
