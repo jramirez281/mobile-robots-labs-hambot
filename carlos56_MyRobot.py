@@ -86,7 +86,7 @@ class MyRobot(HamBot):
         self.camera.set_target_colors(
             [(171, 197, 197), (106, 252, 223), (27, 255, 254), (40, 173, 168)],
             hue_tolerance=10,
-            min_saturation=200,
+            min_saturation=150,
         )
         self.wait_for_frame()
         self.wheel_radius = 0.045
