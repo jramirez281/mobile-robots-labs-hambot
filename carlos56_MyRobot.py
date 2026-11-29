@@ -90,21 +90,22 @@ class PIDController:
         return clamped_output
 
 class MyRobot(HamBot):
-    def __init__(self):
-        super().__init__(lidar_enabled=True, camera_enabled=True)
-        self.camera.set_target_colors(
-            [(171, 197, 197), (106, 252, 223), (27, 255, 254), (40, 173, 168)],
-            hue_tolerance=5,
-            min_saturation=150,
-        )
-        self.wait_for_frame()
+    def __init__(self, camera=True):
+        super().__init__(lidar_enabled=True, camera_enabled=camera)
+        if camera:
+            self.camera.set_target_colors(
+                [(171, 197, 197), (106, 252, 223), (27, 255, 254), (40, 173, 168)],
+                hue_tolerance=5,
+                min_saturation=150,
+            )
+            self.wait_for_frame()
         self.wheel_radius = 0.045
         self.axel_radius = 0.205/2
         self.default_linear_speed = 0.2
         self.dt = 0.05
-        self.carpet_scale = 0.91   # measured on carpet at home: 1 ft and 3 ft runs
-        self.lidar_offset = 0.097   # m, lidar center to front edge (measured)
-    
+        self.carpet_scale = 0.91
+        self.lidar_offset = 0.097    
+
     #saturation function to make sure velocity is within a safe range for the robot
     def sat(self, v):
         if v > 15:
