@@ -424,28 +424,30 @@ class MyRobot(HamBot):
         return None
 
     def localize(self):
-        found = self.sweep_for_landmarks(colors=("red", "yellow", "green"))
+        colors = ("red", "yellow", "green")
+        readings = {c: [] for c in colors}
 
-        points, dists = [], []
-        for color, distance in found.items():
-            print(f"{color}: distance {distance:.3f} m")
-            points.append(LANDMARKS[color])
-            dists.append(distance)
+        for _ in range(3):                       # three sweep passes
+            found = self.sweep_for_landmarks(colors=colors)
+            for color, dist in found.items():
+                readings[color].append(dist)
 
-        missing = [c for c in ("red", "yellow", "green") if c not in found]
-        if missing:
-            print("not found:", missing)
+        final = {}
+        for color in colors:
+            vals = sorted(readings[color])
+            if len(vals) >= 2:
+                final[color] = vals[len(vals) // 2]
+                print(f"{color}: median {final[color]:.3f} m, spread {vals[-1] - vals[0]:.3f} m")
+            else:
+                print(f"{color}: only {len(vals)} reading(s)")
 
-        if len(points) < 3:
-            print(f"only {len(points)} landmarks; need 3")
+        if len(final) < 3:
+            print("not enough landmarks")
             return None
 
-        result = trilaterate(points, dists)
-        if result is None:
-            print("trilateration failed: degenerate landmark layout")
-            return None
-
-        x, y = result
+        points = [LANDMARKS[c] for c in colors]
+        dists = [final[c] for c in colors]
+        x, y = trilaterate(points, dists)
         cell = to_cell(x, y)
         print(f"estimate: x={x:.3f} m, y={y:.3f} m, cell={cell}")
         return x, y, cell
