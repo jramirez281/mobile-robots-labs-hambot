@@ -99,6 +99,10 @@ def run_filter(bot, max_moves=10):
         if walls is None:
             time.sleep(0.2)
             continue
+        if walls["front"] is None:
+            print("front reading missing, retrying")
+            time.sleep(0.3)
+            continue
         z = [walls["front"], walls["left"], walls["back"], walls["right"]]
 
         weights = weight_particles(particles, z)
@@ -129,7 +133,7 @@ def run_filter(bot, max_moves=10):
 if __name__ == "__main__":
     bot = MyRobot(camera=False)
     try:
-        time.sleep(1.0)
+        time.sleep(3.0)
         run_filter(bot)
     finally:
         bot.stop_motors()
