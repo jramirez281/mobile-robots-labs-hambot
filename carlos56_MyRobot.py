@@ -495,6 +495,9 @@ class MyRobot(HamBot):
         if walls is None:
             return None, None
         heading = self.get_heading(blocking=True)
+        if heading is None:
+            print("No heading from IMU")
+            return None, dists
         k = round((heading - 90) / 90) % 4     # CCW quarter turns from facing North
         world = {}
         for offset, side in enumerate(["front", "left", "back", "right"]):
