@@ -6,7 +6,7 @@ import time
 import math
 
 # Module-level constants
-HUES = {"red": 171, "blue": 106, "yellow": 27, "green": 40}
+HUES = {"red": 166, "blue": 109, "yellow": 30, "green": 55}
 HUE_TOL = 5
 CAMERA_HFOV_DEG = 60.0      
 LIDAR_WINDOW_DEG = 3       
@@ -94,9 +94,9 @@ class MyRobot(HamBot):
         super().__init__(lidar_enabled=True, camera_enabled=camera)
         if camera:
             self.camera.set_target_colors(
-                [(171, 197, 197), (106, 252, 223), (27, 255, 254), (40, 173, 168)],
+                [(166, 174, 197), (109, 255, 223), (30, 123, 254), (55, 106, 168)],
                 hue_tolerance=5,
-                min_saturation=150,
+                min_saturation=100,
             )
             self.wait_for_frame()
         self.wheel_radius = 0.045
@@ -434,7 +434,7 @@ class MyRobot(HamBot):
         return None
 
     def localize(self):
-        colors = ("red", "yellow", "green", "blue")
+        colors = ("red", "yellow", "green")
         readings = {c: [] for c in colors}
 
         for _ in range(3):                       # three sweep passes
