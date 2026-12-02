@@ -1,4 +1,4 @@
-#Lab 4 Task 1 Code
+#Lab 4 Task 2 Code
 #Authored by Josueh Ramirez (carlos56), Nathaniel Leblanc (nleblanc)
 #CDA4621 F26
 import random

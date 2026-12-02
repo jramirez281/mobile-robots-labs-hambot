@@ -434,7 +434,7 @@ class MyRobot(HamBot):
         return None
 
     def localize(self):
-        colors = ("red", "yellow", "green")
+        colors = ("red", "yellow", "green", "blue")
         readings = {c: [] for c in colors}
 
         for _ in range(3):                       # three sweep passes
