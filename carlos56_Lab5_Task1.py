@@ -57,7 +57,7 @@ try:
 
     if goalcell == startcell:
         row, col = cellnum_to_rowcol(startcell)
-        print("Path: ", (row,col))
+        print("Path:", f"[({row},{col})]")
         print("Path length: 0")
     else:
         parents = {startcell:None}
@@ -73,9 +73,22 @@ try:
                     queue.append(neighbor)
             i += 1
         if goalcell in parents:
-            pass
+            path = []
+            cell = goalcell
+            while cell is not None:
+                path.append(cell)
+                cell = parents[cell]
+            path.reverse()
+            path_str = "["
+            for cell in path:
+                r, c = cellnum_to_rowcol(cell)
+                path_str += f"({r},{c})"
+                if cell != goalcell:
+                    path_str += "->"
+            path_str += "]"
+            print("Path:", path_str)
+            print("Path length:", len(path)-1)
         else:
             print("No path exists")
-    pass
 finally:
     bot.disconnect_robot()
