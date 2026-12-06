@@ -62,6 +62,8 @@ def path_to_directions(path):
             directions.append("E")
     return directions
 
+
+
 try:
     print("Enter start cell:")
     startcell = int(input())
@@ -108,6 +110,8 @@ try:
             path_str += "]"
             print("Path:", path_str)
             print("Path length:", len(path)-1)
+            directions = path_to_directions(path)
+            print("Directions:", directions)
 
         else:
             print("No path exists")
