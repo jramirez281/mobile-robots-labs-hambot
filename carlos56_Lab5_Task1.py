@@ -45,11 +45,13 @@ def find_neighbors(cell):
     return neighbors
 
 try:
+    print("Enter start cell:")
     startcell = int(input())
     while startcell > 16 or startcell < 1:
         print("Invalid start cell, input cell between 1 and 16")
         startcell = int(input())
 
+    print("Enter goal cell:")
     goalcell = int(input())
     while goalcell > 16 or goalcell < 1:
         print("Invalid goal cell, input cell between 1 and 16")
