@@ -128,6 +128,7 @@ try:
             print("Path length:", len(path)-1)
             directions = path_to_directions(path)
             print("Directions:", directions)
+            directions_to_movement(directions)
 
         else:
             print("No path exists")
