@@ -45,6 +45,37 @@ def find_neighbors(cell):
     return neighbors
 
 try:
+    startcell = int(input())
+    while startcell > 16 or startcell < 1:
+        print("Invalid start cell, input cell between 1 and 16")
+        startcell = int(input())
+
+    goalcell = int(input())
+    while goalcell > 16 or goalcell < 1:
+        print("Invalid goal cell, input cell between 1 and 16")
+        goalcell = int(input())
+
+    if goalcell == startcell:
+        row, col = cellnum_to_rowcol(startcell)
+        print("Path: ", (row,col))
+        print("Path length: 0")
+    else:
+        parents = {startcell:None}
+        queue = [startcell]
+        i = 0
+        while i < len(queue):
+            cell = queue[i]
+            if cell == goalcell:
+                break
+            for neighbor in find_neighbors(cell):
+                if neighbor not in parents:
+                    parents[neighbor] = cell
+                    queue.append(neighbor)
+            i += 1
+        if goalcell in parents:
+            pass
+        else:
+            print("No path exists")
     pass
 finally:
     bot.disconnect_robot()
