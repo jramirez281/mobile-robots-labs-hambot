@@ -6,17 +6,22 @@ from carlos56_MyRobot import MyRobot
 
 bot = MyRobot(camera=False)
 
+#blocked edge set for storing where the walls are located
 WALLS = {frozenset(p) for p in [(2,3), (3,4), (1,5), (5,6), (7,11), (10,14), (12,16)]}
 
+#helper function for converting a cell number to a row and column tuple
 def cellnum_to_rowcol(cell):
     row = (cell - 1) // 4
     col = (cell - 1) % 4
     return (row, col)
 
+#helper function for converting a row and column to a cell number
 def rowcol_to_cellnum(row, col):
     cellnum = row * 4 + col + 1
     return cellnum
 
+#helper function for finding neighbors of a particular cell within the confines of the 4x4 maze
+#if a wall is present, that cell is not a neighbor
 def find_neighbors(cell):
     row, col = cellnum_to_rowcol(cell)
     neighbors = []
@@ -81,6 +86,7 @@ def directions_to_movement(directions):
             return
 
 try:
+    #start cell and goal cell are inputted by user, so robot immediately knows where it is located
     print("Enter start cell:")
     startcell = int(input())
     while startcell > 16 or startcell < 1:
@@ -93,16 +99,28 @@ try:
         print("Invalid goal cell, input cell between 1 and 16")
         goalcell = int(input())
 
+    #if robot is already at goal cell, print current cell and a path of length 0
     if goalcell == startcell:
         row, col = cellnum_to_rowcol(startcell)
         print("Path:", f"[({row},{col})]")
         print("Path length: 0")
+    #if robot is not at goal cell, continue with the driver logic
     else:
+        #BFS is the chosen algorithm for this path finder
+        #parents dictionary maps each reached cell to the cell it was reached from
+        #used to rebuild the path from goal to start
         parents = {startcell:None}
+        #queue stores cells that were found but not yet expanded
         queue = [startcell]
+        #i stores the index of the next cell to process
         i = 0
+        #breadth first search from the start cell
+        #each pass takes the next cell from the queue, stops if that cell is the goal,
+        #and otherwise records and queues any neighbors not seen anymore. Cells are processed
+        #in the order they are found, so the first route to each cell is the shortest one
         while i < len(queue):
             cell = queue[i]
+            #goal reached, parents already holds the path
             if cell == goalcell:
                 break
             for neighbor in find_neighbors(cell):
@@ -110,13 +128,19 @@ try:
                     parents[neighbor] = cell
                     queue.append(neighbor)
             i += 1
+
+        #a route exists
         if goalcell in parents:
             path = []
             cell = goalcell
             while cell is not None:
+                #construct path from goal to start by following 
+                #chain present in parents dictionary
                 path.append(cell)
                 cell = parents[cell]
+            #reverse path list so first cell is startcell and last is the goal
             path.reverse()
+            #print path and path length in a nice format for demonstration purposes
             path_str = "["
             for cell in path:
                 r, c = cellnum_to_rowcol(cell)
@@ -126,8 +150,10 @@ try:
             path_str += "]"
             print("Path:", path_str)
             print("Path length:", len(path)-1)
+            #convert path into series of directions for the robot to follow
             directions = path_to_directions(path)
             print("Directions:", directions)
+            #robot now follows the directions
             directions_to_movement(directions)
 
         else:
