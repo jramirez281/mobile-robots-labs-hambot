@@ -44,6 +44,24 @@ def find_neighbors(cell):
 
     return neighbors
 
+#convert a path list to a list of cardinal directions
+def path_to_directions(path):
+    directions = []
+    for i in range(len(path)-1):
+        curr_cell = path[i]
+        next_cell = path[i+1]
+        curr_row, curr_col = cellnum_to_rowcol(curr_cell)
+        next_row, next_col = cellnum_to_rowcol(next_cell)
+        if curr_row - next_row == 1:
+            directions.append("N")
+        elif curr_row - next_row == -1:
+            directions.append("S")
+        elif curr_col - next_col == 1:
+            directions.append("W")
+        elif curr_col - next_col == -1:
+            directions.append("E")
+    return directions
+
 try:
     print("Enter start cell:")
     startcell = int(input())
@@ -90,6 +108,7 @@ try:
             path_str += "]"
             print("Path:", path_str)
             print("Path length:", len(path)-1)
+
         else:
             print("No path exists")
 finally:
