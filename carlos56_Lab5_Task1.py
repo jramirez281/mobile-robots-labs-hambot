@@ -62,7 +62,23 @@ def path_to_directions(path):
             directions.append("E")
     return directions
 
-
+#convert a list of cardinal directions to movement for the robot
+def directions_to_movement(directions):
+    for direction in directions:
+        current = bot.get_heading(blocking=True)
+        if direction == "N":
+            target = 90
+        elif direction == "E":
+            target = 0
+        elif direction == "S":
+            target = 270
+        elif direction == "W":
+            target = 180
+        delta = ((target - current + 180) % 360) - 180
+        bot.rotate_imu(delta)
+        if not bot.move_one_cell():
+            print("Move failed, stopping")
+            return
 
 try:
     print("Enter start cell:")
