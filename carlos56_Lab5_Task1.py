@@ -87,6 +87,7 @@ def directions_to_movement(directions):
 
 try:
     #start cell and goal cell are inputted by user, so robot immediately knows where it is located
+    #robot is assumed to start facing north
     print("Enter start cell:")
     startcell = int(input())
     while startcell > 16 or startcell < 1:
@@ -116,7 +117,7 @@ try:
         i = 0
         #breadth first search from the start cell
         #each pass takes the next cell from the queue, stops if that cell is the goal,
-        #and otherwise records and queues any neighbors not seen anymore. Cells are processed
+        #and otherwise records and queues any neighbors not seen before. Cells are processed
         #in the order they are found, so the first route to each cell is the shortest one
         while i < len(queue):
             cell = queue[i]
